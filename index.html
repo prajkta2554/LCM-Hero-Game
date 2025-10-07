@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LCM Hero Adventure</title>
+  <style>
+    /* --- Global Styles --- */
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f4f7fa;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      color: #333;
+    }
+
+    h1 {
+      color: #2c3e50;
+      margin-top: 30px;
+      font-size: 2.5rem;
+    }
+
+    h2 {
+      color: #34495e;
+      font-size: 1.5rem;
+      margin-top: 25px;
+    }
+
+    /* --- Instruction Box --- */
+    .instructions {
+      background: #ffffff;
+      border: 2px solid #3498db;
+      border-radius: 12px;
+      padding: 20px 25px;
+      max-width: 700px;
+      margin: 20px auto;
+      text-align: left;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .instructions ul {
+      padding-left: 20px;
+    }
+
+    .instructions li {
+      margin-bottom: 10px;
+      line-height: 1.6;
+      font-size: 1rem;
+    }
+
+    /* --- Game Card --- */
+    .game-card {
+      background: #ffffff;
+      border-radius: 15px;
+      padding: 30px;
+      max-width: 700px;
+      margin: 20px auto 40px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+
+    .game-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .numbers {
+      font-size: 1.6rem;
+      margin: 15px 0;
+      font-weight: bold;
+      color: #2980b9;
+    }
+
+    /* --- Option Buttons --- */
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin: 25px 0;
+    }
+
+    .btn {
+      padding: 15px 25px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+      background-color: #3498db;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+    }
+
+    .btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      background-color: #2980b9;
+    }
+
+    .message {
+      margin-top: 20px;
+      font-size: 1.3rem;
+      min-height: 30px;
+      font-weight: bold;
+    }
+
+    #score {
+      font-size: 1.3rem;
+      margin-top: 15px;
+      font-weight: bold;
+      color: #27ae60;
+    }
+
+    /* --- Treasure Animation --- */
+    .treasure {
+      display: inline-block;
+      margin-top: 20px;
+      font-size: 60px;
+      opacity: 0;
+      transform: scale(0);
+      transition: opacity 0.5s, transform 0.5s;
+    }
+
+    .treasure.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 480px) {
+      .btn { padding: 12px 18px; font-size: 1rem; }
+      .numbers { font-size: 1.3rem; }
+      h1 { font-size: 2rem; }
+      h2 { font-size: 1.2rem; }
+      .instructions { padding: 15px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🧩 LCM Hero Adventure 🧩</h1>
+
+  <!-- Instructions -->
+  <div class="instructions">
+    <h2>Instructions for Students</h2>
+    <ul>
+      <li><strong>Objective:</strong> Help the hero find the treasure by choosing the Least Common Multiple (LCM) of two numbers.</li>
+      <li>Click the <strong>“Pick Numbers”</strong> button to get two random numbers.</li>
+      <li>Find the multiples of each number. The LCM is the first number that appears in both lists.</li>
+      <li>Click the correct number from the options displayed.</li>
+      <li>✅ Correct → The hero finds treasure and you earn points.</li>
+      <li>❌ Wrong → Try again until you select the correct LCM.</li>
+      <li>Your total score is displayed at the bottom. Try to get the highest score!</li>
+    </ul>
+  </div>
+
+  <!-- Game Card -->
+  <div class="game-card">
+    <div class="numbers">Numbers: <span id="num1">--</span> & <span id="num2">--</span></div>
+    <button class="btn" onclick="pickNumbers()">🎲 Pick Numbers</button>
+
+    <div class="options" id="options"></div>
+
+    <div class="message" id="message"></div>
+    <div id="score">Score: 0</div>
+
+    <div class="treasure" id="treasure">💰</div>
+  </div>
+
+<script>
+let num1=0, num2=0, correctLCM=0, score=0;
+
+// GCD function
+function gcd(a,b){return b===0?a:gcd(b,a%b);}
+
+// Pick random numbers
+function pickNumbers(){
+  num1 = Math.floor(Math.random()*9)+2;
+  num2 = Math.floor(Math.random()*9)+2;
+  document.getElementById('num1').textContent = num1;
+  document.getElementById('num2').textContent = num2;
+
+  correctLCM = (num1*num2)/gcd(num1,num2);
+
+  document.getElementById('message').textContent = '';
+  document.getElementById('treasure').classList.remove('show');
+  showOptions();
+}
+
+// Show multiple choice buttons
+function showOptions(){
+  const optionsDiv = document.getElementById('options');
+  optionsDiv.innerHTML = '';
+
+  const options = new Set([correctLCM]);
+  while(options.size<4){
+    let candidate = Math.floor(Math.random()*20)+2;
+    options.add(candidate);
+  }
+
+  Array.from(options).sort(()=>Math.random()-0.5).forEach(n=>{
+    const btn = document.createElement('button');
+    btn.className='btn';
+    btn.textContent=n;
+    btn.onclick=()=>checkAnswer(n);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+// Check answer
+function checkAnswer(choice){
+  const msg = document.getElementById('message');
+  const treasure = document.getElementById('treasure');
+
+  if(choice===correctLCM){
+    score +=10;
+    msg.style.color='green';
+    msg.textContent='✅ Correct! The hero found the treasure!';
+    document.getElementById('score').textContent='Score: '+score;
+
+    // show treasure animation
+    treasure.classList.add('show');
+    setTimeout(pickNumbers,1500); // next round
+  } else {
+    msg.style.color='red';
+    msg.textContent='❌ Try again! This is not the LCM.';
+  }
+}
+</script>
+
+</body>
+</html>
